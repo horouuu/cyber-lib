@@ -127,7 +127,7 @@ const server = http.createServer(
       return;
     }
 
-    if (incomingUrl.pathname === "/") {
+    if (incomingUrl.pathname !== "/logs") {
       const serializer = await RequestSerializer.create(req);
       events.emit("log", serializer.toString());
     }
