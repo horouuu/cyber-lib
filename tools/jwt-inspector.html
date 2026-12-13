@@ -25,7 +25,13 @@
           CORONNE.IO
         </a>
       </header>
-      <h1>JWT Inspector</h1>
+      <div class="inspector-heading">
+        <h1>JWT Inspector</h1>
+        <div class="storage-actions">
+          <button id="clear-data">Clear Data</button>
+          <button id="saving" aria-pressed="true">Auto-save</button>
+        </div>
+      </div>
       <div class="layout">
         <div>
           <nav class="jwt-tabs" aria-label="JWTs">
@@ -36,6 +42,10 @@
             </button>
             <span class="tab-hint">Press + to create a new JWT…</span>
           </nav>
+          <div id="storage-status" role="status">
+            <strong id="saving-state"></strong>
+            <span id="saving-detail"></span>
+          </div>
           <template id="inspector">
             <div>
               <div class="panel">

@@ -249,3 +249,77 @@ aside {
 .jwt-tab ~ .tab-hint {
   display: none;
 }
+
+.inspector-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#clear-data {
+  color: #ffb4a9;
+}
+
+#clear-data:hover {
+  border-color: currentColor;
+}
+
+.storage-actions {
+  display: flex;
+  gap: 8px;
+}
+
+#saving::before,
+#saving-state::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+#saving[aria-pressed="true"] {
+  background: #153427;
+  color: #86efac;
+  border-color: #28764c;
+}
+
+#saving[aria-pressed="false"] {
+  color: #bac3cf;
+  background: #181c23;
+}
+
+#saving:hover {
+  border-color: currentColor;
+}
+
+#storage-status {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #1d232d;
+  color: #bac3cf;
+  font-size: 13px;
+}
+
+#storage-status[data-state="on"] {
+  background: #142820;
+  color: #86efac;
+}
+
+#storage-status[data-state="error"] {
+  background: #341e23;
+  color: #ffb4a9;
+}
+
+#saving-detail {
+  color: #c5ccd6;
+}

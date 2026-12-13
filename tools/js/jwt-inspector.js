@@ -2,6 +2,120 @@ const addTab = document.getElementById("add-jwt");
 const template = document.getElementById("inspector");
 const tabs = [];
 let sequence = 0;
+const storageKey = "jwt-inspector.workspace.v1";
+const notice = document.getElementById("storage-status");
+const toggle = document.getElementById("saving");
+const offMarker = JSON.stringify({ saving: false });
+let saving = true;
+
+function showSaving(message, failed = false) {
+  toggle.setAttribute("aria-pressed", String(saving));
+  notice.dataset.state = failed ? "error" : saving ? "on" : "off";
+  document.getElementById("saving-state").textContent =
+    saving ? "Saving enabled" : "Saving disabled";
+  document.getElementById("saving-detail").textContent = message || (saving
+    ? "JWTs are stored in this browser. Avoid live credentials."
+    : "Changes will be lost on reload.");
+}
+
+toggle.onclick = () => {
+  if (!saving) {
+    saving = true;
+    saveWorkspace();
+    return;
+  }
+  try {
+    if (localStorage.getItem(storageKey) &&
+        !confirm("Turn off saving and remove the saved workspace? Open JWTs will remain until you reload.")) return;
+    localStorage.setItem(storageKey, offMarker);
+    saving = false;
+    showSaving();
+  } catch {
+    showSaving("Could not disable saving or remove the stored copy.", true);
+  }
+};
+
+const search = document.getElementById("filter");
+let restoring = false;
+
+function saveWorkspace() {
+  if (restoring || !saving) return;
+  try {
+    const state = {
+      sequence,
+      filter: search.value,
+      active: tabs.findIndex(tab => !tab.panel.hidden),
+      tabs: tabs.map(tab => tab.snapshot()),
+    };
+    localStorage.setItem(storageKey, JSON.stringify(state));
+    showSaving();
+  } catch {
+    showSaving("Changes could not be saved. Check browser storage permissions and space.", true);
+  }
+}
+
+function loadWorkspace(state) {
+  restoring = true;
+  try {
+    for (const tab of tabs.splice(0)) {
+      tab.group.remove();
+      tab.panel.remove();
+    }
+    sequence = state?.sequence ?? 0;
+    search.value = state?.filter ?? "";
+    search.oninput();
+    if (state) {
+      state.tabs.forEach(saved => createTab(saved));
+      if (tabs.length) selectTab(tabs[state.active] || tabs[0]);
+    } else {
+      createTab();
+    }
+  } finally {
+    restoring = false;
+  }
+}
+
+function restoreWorkspace() {
+  try {
+    const stored = localStorage.getItem(storageKey);
+    saving = stored !== offMarker;
+    showSaving();
+    const state = saving ? JSON.parse(stored) : null;
+    if (state !== null && (!Number.isSafeInteger(state.sequence) ||
+        typeof state.filter !== "string" || !Array.isArray(state.tabs) ||
+        !state.tabs.every(tab => typeof tab.value === "string" &&
+          typeof tab.editing === "boolean" && /^\d+$/.test(tab.number)))) {
+      throw Error("Invalid workspace");
+    }
+    loadWorkspace(state);
+  } catch {
+    loadWorkspace(null);
+    showSaving("Could not restore saved data. Changes may not persist.", true);
+  }
+}
+
+document.getElementById("clear-data").onclick = () => {
+  if (!confirm("Delete all saved JWTs, tabs and inspector settings from this browser? This cannot be undone.")) return;
+  try {
+    if (saving) localStorage.removeItem(storageKey);
+  } catch {
+    showSaving("Could not clear saved data. Check browser storage permissions.", true);
+    return;
+  }
+  loadWorkspace(null);
+  showSaving(saving ? "Data cleared. New changes will be saved." : "Data cleared. Changes will be lost on reload.");
+};
+
+window.addEventListener("storage", event => {
+  if (event.key !== storageKey) return;
+  if (event.newValue === offMarker) {
+    saving = false;
+    showSaving();
+  } else if (event.newValue === null) {
+    loadWorkspace(null);
+    showSaving();
+  }
+});
 
 function selectTab(selected) {
   for (const tab of tabs) {
@@ -10,17 +124,20 @@ function selectTab(selected) {
   }
 }
 
-function createTab() {
-  const number = String(++sequence).padStart(2, "0");
+function createTab(saved) {
+  const number = saved?.number ?? String(++sequence).padStart(2, "0");
   const group = document.createElement("div");
   const button = document.createElement("button");
   const close = document.createElement("button");
   const panel = template.content.firstElementChild.cloneNode(true);
-  const tab = { button, panel };
+  const tab = { button, panel, group };
 
   group.className = "jwt-tab";
   button.textContent = "JWT " + number;
-  button.onclick = () => selectTab(tab);
+  button.onclick = () => {
+    selectTab(tab);
+    saveWorkspace();
+  };
   close.textContent = "×";
   close.setAttribute("aria-label", "Close JWT " + number);
   close.onclick = () => {
@@ -31,6 +148,7 @@ function createTab() {
     if (!panel.hidden && tabs.length) selectTab(tabs[index] || tabs[index - 1]);
     const active = tabs.find(item => !item.panel.hidden);
     (active ? active.button : addTab).focus();
+    saveWorkspace();
   };
 
   group.append(button, close);
@@ -38,7 +156,8 @@ function createTab() {
   template.before(panel);
   tabs.push(tab);
   selectTab(tab);
-  initializeInspector(panel, "jwt-" + number + "-");
+  tab.snapshot = initializeInspector(panel, number, saved);
+  saveWorkspace();
 }
 
 function initializeReferences() {
@@ -92,15 +211,19 @@ function initializeReferences() {
     }
   }
 
-  filter.oninput = showRefs;
+  filter.oninput = () => {
+    showRefs();
+    saveWorkspace();
+  };
   showRefs();
 }
 
 initializeReferences();
-addTab.onclick = createTab;
-createTab();
+addTab.onclick = () => createTab();
+restoreWorkspace();
 
-function initializeInspector(root, prefix) {
+function initializeInspector(root, number, saved) {
+  const prefix = "jwt-" + number + "-";
   const elements = new Map();
   for (const node of root.querySelectorAll("[id]")) {
     elements.set(node.id, node);
@@ -388,6 +511,7 @@ function initializeInspector(root, prefix) {
 
           for (const [index, read] of binary) next[index] = read();
           token.value = next.join(".");
+          saveWorkspace();
 
           status.textContent =
             "Re-encoded. Signature has not been verified or recalculated.";
@@ -404,10 +528,11 @@ function initializeInspector(root, prefix) {
     }
   }
 
-  function setEditing(enabled) {
+  function setEditing(enabled, persist = true) {
     editing = enabled;
     $("edit").setAttribute("aria-pressed", String(enabled));
     render();
+    if (persist) saveWorkspace();
   }
 
   $("load-template").onclick = () => {
@@ -419,7 +544,8 @@ function initializeInspector(root, prefix) {
 
   $("edit").onclick = () => setEditing(!editing);
   token.oninput = () => setEditing(false);
-  setEditing(false);
+  token.value = saved?.value ?? "";
+  setEditing(saved?.editing ?? false, false);
 
   $("clear").onclick = () => {
     token.value = "";
@@ -436,5 +562,6 @@ function initializeInspector(root, prefix) {
     }
   };
 
-  token.focus();
+  if (!saved) token.focus();
+  return () => ({ number, value: token.value, editing });
 }
