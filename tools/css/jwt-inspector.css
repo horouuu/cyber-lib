@@ -95,13 +95,11 @@ button:disabled {
   cursor: not-allowed;
 }
 
-.draft-actions {
-  display: flex;
-  gap: 8px;
+[data-control="load-template"] {
   margin-inline-start: auto;
 }
 
-.draft-actions button {
+#add-jwt {
   display: grid;
   place-items: center;
   width: 40px;
@@ -109,17 +107,15 @@ button:disabled {
   padding: 0;
 }
 
-#discard {
-  color: #ffb4a9;
-}
-
-#construct:enabled {
+#add-jwt,
+[data-control="load-template"] {
   color: #86efac;
   background: #153427;
   border-color: #28764c;
 }
 
-#construct:enabled:hover {
+#add-jwt:hover,
+[data-control="load-template"]:hover {
   background: #205139;
   border-color: #86efac;
 }
@@ -127,6 +123,33 @@ button:disabled {
 button:enabled:hover,button[aria-pressed=true] {
   border-color: #91c9ff;
   color: #91c9ff;
+}
+
+[data-control="edit"][aria-pressed="true"] {
+  background: #ffcf80;
+  border-color: #ffcf80;
+  color: #21190d;
+  font-weight: 700;
+}
+
+[data-control="edit"][aria-pressed="true"]:hover {
+  background: #ffdfa8;
+}
+
+[data-control="parts"]:has(textarea) .panel {
+  border-color: #95703d;
+  box-shadow: inset 3px 0 #ffcf80;
+}
+
+[data-control="parts"] :is(textarea, input) {
+  border-color: #bf9151;
+  background: #201d18;
+  color: #fff0d6;
+}
+
+[data-control="parts"] :is(textarea, input):focus-visible {
+  outline: 2px solid #ffcf80;
+  outline-offset: 2px;
 }
 
 .toolbar {
@@ -191,4 +214,26 @@ aside {
     position: static;
   }
 
+}
+
+.jwt-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid #303743;
+}
+
+.jwt-tab {
+  display: flex;
+}
+
+.jwt-tab button:first-child {
+  border-radius: 6px 0 0 6px;
+}
+
+.jwt-tab button:last-child {
+  border-radius: 0 6px 6px 0;
+  padding-inline: 10px;
 }
