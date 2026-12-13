@@ -4,7 +4,6 @@ import { EventEmitter } from "node:events";
 const HOST: string = "0.0.0.0";
 const PORT: number = 80;
 
-var counter: number = 0;
 const events = new EventEmitter();
 
 type SerializedRequest = {
@@ -92,12 +91,13 @@ const server = http.createServer(
         "Content-Type": "text/event-stream",
         "Cache-Control": "no-cache",
         Connection: "keep-alive",
-        "access-control-allow-origin": "https://library.coronne.io/",
+        "access-control-allow-origin": "https://library.coronne.io",
       });
 
+      var counter = 0;
       res.flushHeaders();
 
-      events.on("log", (s: RequestSerializer) => {
+      const callback = (s: RequestSerializer) => {
         const formatSSE = (str: string): string =>
           str
             .split(/\r\n|\r|\n/)
@@ -110,8 +110,11 @@ const server = http.createServer(
         res.write(header);
 
         counter += 1;
-      });
+      };
 
+      events.on("log", callback);
+
+      res.once("close", callback);
       return;
     }
 
