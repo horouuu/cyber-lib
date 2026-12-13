@@ -78,7 +78,7 @@ class RequestSerializer {
         (headersEnabled ? headerString : "")
       );
     } else {
-      return requestString + headerString;
+      return requestString + "\n" + headerString;
     }
   }
 }
@@ -92,6 +92,7 @@ const server = http.createServer(
         "Content-Type": "text/event-stream",
         "Cache-Control": "no-cache",
         Connection: "keep-alive",
+        "access-control-allow-origin": "https://library.coronne.io/",
       });
 
       res.flushHeaders();
