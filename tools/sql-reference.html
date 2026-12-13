@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width,initial-scale=1" name="viewport" />
+    <title>SQL Security Reference</title>
+    <link rel="stylesheet" href="./css/global.css" />
+    <link rel="stylesheet" href="./css/reference.css" />
+    <style>
+      section h3 {
+        margin: 28px 0 10px;
+        color: #e5e7eb;
+      }
+      section td:first-child {
+        width: 42%;
+        overflow-wrap: anywhere;
+      }
+      section td code {
+        white-space: pre-wrap;
+      }
+      section pre {
+        line-height: 1.7;
+      }
+      @media (max-width: 560px) {
+        section {
+          padding: 16px;
+        }
+        section td,
+        section th {
+          padding: 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="page-header">
+        <a
+          href="./index.html"
+          class="home-link"
+          aria-label="Return to directory"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="m12 19-7-7 7-7" />
+            <path d="M19 12H5" />
+          </svg>
+          <span>CORONNE.IO</span>
+        </a>
+      </header>
+      <h1>SQL Injection - Dialect Reference</h1>
+      <div class="search-container">
+        <input
+          type="search"
+          id="search"
+          placeholder="Search SQL dialects..."
+          autocomplete="off"
+          aria-label="Search tool sections"
+        />
+        <div id="search-results" hidden></div>
+      </div>
+      <section>
+        <h2>01 / General SQL syntax</h2>
+        <h3>LIMIT / OFFSET</h3>
+        <p>MySQL, PostgreSQL, SQLite</p>
+        <pre><code>SELECT name FROM items
+ORDER BY id
+LIMIT 10 OFFSET 20;</code></pre>
+        <p>SQL Server and modern Oracle</p>
+        <pre><code>SELECT name FROM items
+ORDER BY id
+OFFSET 20 ROWS FETCH NEXT 10 ROWS ONLY;</code></pre>
+        <h3>UNION</h3>
+        <p>
+          UNION removes duplicates; UNION ALL retains them. Both require
+          compatible column counts and types.
+        </p>
+        <pre><code>SELECT name FROM current_items
+UNION
+SELECT name FROM archived_items;</code></pre>
+        <h3>CASE WHEN</h3>
+        <p>Portable conditional expression</p>
+        <pre><code>CASE
+  WHEN quantity &gt; 0 THEN &#x27;available&#x27;
+  ELSE &#x27;empty&#x27;
+END</code></pre>
+        <h3>IF</h3>
+        <p>MySQL / MariaDB</p>
+        <pre><code>IF(condition, true_value, false_value)</code></pre>
+        <p>SQL Server</p>
+        <pre><code>IIF(condition, true_value, false_value)</code></pre>
+        <h3>CONCAT</h3>
+        <p>
+          MySQL, PostgreSQL, SQL Server; Oracle accepts two arguments; SQLite
+          supports CONCAT from 3.44.0. NULL handling differs.
+        </p>
+        <pre><code>CONCAT(first_name, last_name)</code></pre>
+        <p>PostgreSQL, Oracle, SQLite</p>
+        <pre><code>first_name || last_name</code></pre>
+      </section>
+      <section>
+        <h2>02 / MySQL / MariaDB</h2>
+        <h3>Metadata catalogs</h3>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Syntax / feature</th>
+              <th scope="col">Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>INFORMATION_SCHEMA.TABLES</code></td>
+              <td>Table metadata.</td>
+            </tr>
+            <tr>
+              <td><code>INFORMATION_SCHEMA.COLUMNS</code></td>
+              <td>Column metadata.</td>
+            </tr>
+            <tr>
+              <td><code>INFORMATION_SCHEMA.SCHEMATA</code></td>
+              <td>Schema metadata.</td>
+            </tr>
+          </tbody>
+        </table>
+        <h3>Comment syntax</h3>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Syntax / feature</th>
+              <th scope="col">Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>-- </code></td>
+              <td>
+                Requires whitespace or a control character after the second
+                dash.
+              </td>
+            </tr>
+            <tr>
+              <td><code>#</code></td>
+              <td>Single-line comment.</td>
+            </tr>
+            <tr>
+              <td><code>/* ... */</code></td>
+              <td>Block comment.</td>
+            </tr>
+          </tbody>
+        </table>
+        <h3>File-handling functions and clauses</h3>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Syntax / feature</th>
+              <th scope="col">Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>LOAD_FILE()</code></td>
+              <td>
+                Reads a server-side file and returns its contents as a string.
+              </td>
+            </tr>
+            <tr>
+              <td><code>LOAD DATA INFILE</code></td>
+              <td>Imports a server-side data file into a table.</td>
+            </tr>
+            <tr>
+              <td><code>LOAD DATA LOCAL INFILE</code></td>
+              <td>Imports a client-side data file into a table.</td>
+            </tr>
+            <tr>
+              <td><code>INTO OUTFILE</code></td>
+              <td>Exports query results as formatted text.</td>
+            </tr>
+            <tr>
+              <td><code>INTO DUMPFILE</code></td>
+              <td>Exports a single row without field or line formatting.</td>
+            </tr>
+            <tr>
+              <td><code>LOAD XML INFILE</code></td>
+              <td>Imports XML-formatted data into a table.</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          File operations depend on server and client configuration and
+          applicable permissions.
+        </p>
+        <h3>Legacy XML processing</h3>
+        <table>
+          <tr>
+            <th>Function</th>
+            <th>Purpose</th>
+          </tr>
+          <tr>
+            <td><code>EXTRACTVALUE()</code></td>
+            <td>Extracts text from XML using XPath.</td>
+          </tr>
+          <tr>
+            <td><code>UPDATEXML()</code></td>
+            <td>Replaces an XML fragment selected using XPath.</td>
+          </tr>
+        </table>
+        <p>
+          Deprecated in MySQL 5.7 and removed in MySQL 8.0. Still available in
+          MariaDB.
+        </p>
+      </section>
+      <section>
+        <h2>03 / PostgreSQL</h2>
+        <h3>Metadata catalogs</h3>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Syntax / feature</th>
+              <th scope="col">Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>information_schema.tables</code></td>
+              <td>Portable table metadata.</td>
+            </tr>
+            <tr>
+              <td><code>information_schema.columns</code></td>
+              <td>Portable column metadata.</td>
+            </tr>
+            <tr>
+              <td><code>pg_catalog.pg_class</code></td>
+              <td>Relation metadata.</td>
+            </tr>
+            <tr>
+              <td><code>pg_catalog.pg_attribute</code></td>
+              <td>Column metadata.</td>
+            </tr>
+            <tr>
+              <td><code>pg_catalog.pg_namespace</code></td>
+              <td>Schema metadata.</td>
+            </tr>
+          </tbody>
+        </table>
+        <h3>Comment syntax</h3>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Syntax / feature</th>
+              <th scope="col">Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>--</code></td>
+              <td>Single-line comment.</td>
+            </tr>
+            <tr>
+              <td><code>/* ... */</code></td>
+              <td>Nested block comments supported.</td>
+            </tr>
+          </tbody>
+        </table>
+        <h3>Native XML processing</h3>
+        <table>
+          <tr>
+            <th>Function / Expression</th>
+            <th>Purpose</th>
+          </tr>
+          <tr>
+            <td><code>XMLPARSE()</code></td>
+            <td>Parses text into an XML value.</td>
+          </tr>
+          <tr>
+            <td><code>XPATH()</code></td>
+            <td>Evaluates an XPath expression against XML.</td>
+          </tr>
+          <tr>
+            <td><code>XPATH_EXISTS()</code></td>
+            <td>Checks whether an XPath expression returns a result.</td>
+          </tr>
+          <tr>
+            <td><code>XMLEXISTS()</code></td>
+            <td>Tests an XPath expression against XML.</td>
+          </tr>
+          <tr>
+            <td><code>XMLTABLE()</code></td>
+            <td>Converts XML into relational rows and columns.</td>
+          </tr>
+        </table>
+
+        <h3>Legacy XML processing (xml2)</h3>
+        <p>
+          Bundled extension that predates native PostgreSQL XML support. Not
+          enabled by default and considered deprecated as of PostgreSQL 8.3 (2008).
+        </p>
+        <table>
+          <tr>
+            <th>Function</th>
+            <th>Purpose</th>
+          </tr>
+          <tr>
+            <td><code>xml_valid()</code></td>
+            <td>Checks whether XML is well-formed.</td>
+          </tr>
+          <tr>
+            <td><code>xpath_string()</code></td>
+            <td>Returns an XPath result as text.</td>
+          </tr>
+          <tr>
+            <td><code>xpath_nodeset()</code></td>
+            <td>Returns matching XML nodes.</td>
+          </tr>
+          <tr>
+            <td><code>xslt_process()</code></td>
+            <td>Transforms XML using an XSLT stylesheet.</td>
+          </tr>
+        </table>
+
+        <p>
+          XML processing does not necessarily permit external entity resolution.
+          Behaviour depends on the PostgreSQL release, security patches and
+          underlying XML libraries.
+        </p>
+
+        <p>
+          <a href="https://www.postgresql.org/docs/current/functions-xml.html">
+            Native XML documentation
+          </a>
+          |
+          <a href="https://www.postgresql.org/docs/current/xml2.html">
+            Legacy xml2 documentation
+          </a>
+        </p>
+      </section>
+      <section>
+        <h2>04 / Microsoft SQL Server</h2>
+        <h3>Metadata catalogs</h3>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Syntax / feature</th>
+              <th scope="col">Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>INFORMATION_SCHEMA.TABLES</code></td>
+              <td>Portable table metadata.</td>
+            </tr>
+            <tr>
+              <td><code>INFORMATION_SCHEMA.COLUMNS</code></td>
+              <td>Portable column metadata.</td>
+            </tr>
+            <tr>
+              <td><code>sys.tables</code></td>
+              <td>Table metadata.</td>
+            </tr>
+            <tr>
+              <td><code>sys.columns</code></td>
+              <td>Column metadata.</td>
+            </tr>
+            <tr>
+              <td><code>sys.schemas</code></td>
+              <td>Schema metadata.</td>
+            </tr>
+          </tbody>
+        </table>
+        <h3>Comment syntax</h3>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Syntax / feature</th>
+              <th scope="col">Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>--</code></td>
+              <td>Single-line comment.</td>
+            </tr>
+            <tr>
+              <td><code>/* ... */</code></td>
+              <td>Nested block comments supported.</td>
+            </tr>
+          </tbody>
+        </table>
+        <h3>External access and XML — current and legacy</h3>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Syntax / feature</th>
+              <th scope="col">Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>Linked servers</code></td>
+              <td>
+                Review remote connections and service-account permissions.
+              </td>
+            </tr>
+            <tr>
+              <td><code>Legacy extended procedures</code></td>
+              <td>
+                Audit older filesystem integrations and disable unnecessary
+                privileged features.
+              </td>
+            </tr>
+            <tr>
+              <td><code>Legacy XML document processing</code></td>
+              <td>
+                Review older XML parser interfaces for DTD and entity expansion
+                behavior; do not assume external entities are supported.
+              </td>
+            </tr>
+            <tr>
+              <td><code>xml</code></td>
+              <td>Native XML type has DTD-related restrictions.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+      <section>
+        <h2>05 / Oracle Database</h2>
+        <h3>Metadata catalogs</h3>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Syntax / feature</th>
+              <th scope="col">Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>USER_TABLES</code></td>
+              <td>
+                Tables visible to the corresponding user or privilege scope.
+              </td>
+            </tr>
+            <tr>
+              <td><code>ALL_TABLES</code></td>
+              <td>
+                Tables visible to the corresponding user or privilege scope.
+              </td>
+            </tr>
+            <tr>
+              <td><code>DBA_TABLES</code></td>
+              <td>
+                Tables visible to the corresponding user or privilege scope.
+              </td>
+            </tr>
+            <tr>
+              <td><code>USER_TAB_COLUMNS</code></td>
+              <td>
+                Columns visible to the corresponding user or privilege scope.
+              </td>
+            </tr>
+            <tr>
+              <td><code>ALL_TAB_COLUMNS</code></td>
+              <td>
+                Columns visible to the corresponding user or privilege scope.
+              </td>
+            </tr>
+            <tr>
+              <td><code>DBA_TAB_COLUMNS</code></td>
+              <td>
+                Columns visible to the corresponding user or privilege scope.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <h3>Comment syntax</h3>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Syntax / feature</th>
+              <th scope="col">Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>--</code></td>
+              <td>Single-line comment.</td>
+            </tr>
+            <tr>
+              <td><code>/* ... */</code></td>
+              <td>Block comment.</td>
+            </tr>
+          </tbody>
+        </table>
+        <h3>External access and XML — current and legacy</h3>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Syntax / feature</th>
+              <th scope="col">Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>Network-capable packages</code></td>
+              <td>
+                Review package grants and network ACLs; restrict outbound
+                access.
+              </td>
+            </tr>
+            <tr>
+              <td><code>Legacy XML DB processing</code></td>
+              <td>
+                Older XML DB releases and deprecated XML processing interfaces
+                require patch and configuration review for external entity
+                handling.
+              </td>
+            </tr>
+            <tr>
+              <td><code>External integrations</code></td>
+              <td>
+                Review external data access and service-account privileges.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+      <section>
+        <h2>06 / SQLite</h2>
+        <h3>Metadata catalogs</h3>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Syntax / feature</th>
+              <th scope="col">Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>sqlite_schema</code></td>
+              <td>Schema objects.</td>
+            </tr>
+            <tr>
+              <td><code>sqlite_master</code></td>
+              <td>Historical alias for sqlite_schema.</td>
+            </tr>
+            <tr>
+              <td><code>PRAGMA table_info</code></td>
+              <td>Column metadata.</td>
+            </tr>
+          </tbody>
+        </table>
+        <h3>Comment syntax</h3>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Syntax / feature</th>
+              <th scope="col">Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>--</code></td>
+              <td>Single-line comment.</td>
+            </tr>
+            <tr>
+              <td><code>/* ... */</code></td>
+              <td>Block comment.</td>
+            </tr>
+          </tbody>
+        </table>
+        <h3>External access and XML — current and legacy</h3>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Syntax / feature</th>
+              <th scope="col">Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>Core SQLite</code></td>
+              <td>No built-in network client or XML parser.</td>
+            </tr>
+            <tr>
+              <td><code>Extensions / host functions</code></td>
+              <td>
+                Audit both legacy and current extensions for externally
+                accessible resources.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+      <small>coronne.io</small>
+    </main>
+    <script src="./js/sql-reference.js"></script>
+  </body>
+</html>

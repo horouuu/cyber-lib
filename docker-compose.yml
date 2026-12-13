@@ -1,0 +1,19 @@
+services:
+  codex:
+    build: 
+      context: .
+      dockerfile: codex.Dockerfile
+    container_name: codex
+    stdin_open: true
+    tty: true
+    working_dir: /workspace
+
+    volumes:
+      - ./:/workspace
+      - codex-data:/root/.codex
+
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  codex-data:

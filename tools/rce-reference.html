@@ -40,6 +40,7 @@
       <section>
         <h2>01 / Java</h2>
         <p>JVM process APIs. Prefer ProcessBuilder with separate arguments.</p>
+        <h3>Process APIs</h3>
         <table>
           <tr>
             <th>API</th>
@@ -81,6 +82,7 @@ int status = process.waitFor();</code></pre>
       <section>
         <h2>02 / Python</h2>
         <p>The subprocess module manages child processes.</p>
+        <h3>Process APIs</h3>
         <table>
           <tr>
             <th>API</th>
@@ -94,6 +96,13 @@ int status = process.waitFor();</code></pre>
             <td><code>subprocess.Popen</code></td>
             <td>Provides lower-level process lifecycle and stream control.</td>
           </tr>
+        </table>
+        <h3>Parameters and options</h3>
+        <table>
+          <tr>
+            <th>Parameter</th>
+            <th>Purpose</th>
+          </tr>
           <tr>
             <td><code>capture_output</code></td>
             <td>Captures stdout and stderr when enabled.</td>
@@ -104,6 +113,14 @@ int status = process.waitFor();</code></pre>
               Defaults to False; enabling shell interpretation increases
               injection risk.
             </td>
+          </tr>
+          <tr>
+            <td><code>text</code></td>
+            <td>Returns captured output as text instead of bytes.</td>
+          </tr>
+          <tr>
+            <td><code>check</code></td>
+            <td>Raises an exception on a non-zero exit status.</td>
           </tr>
         </table>
         <h3>Local example: runtime version</h3>
@@ -124,6 +141,7 @@ print(result.stdout)</code></pre>
       <section>
         <h2>03 / Ruby</h2>
         <p>Ruby provides process APIs in Kernel and Open3.</p>
+        <h3>Process APIs</h3>
         <table>
           <tr>
             <th>API</th>
@@ -141,11 +159,9 @@ print(result.stdout)</code></pre>
             <td><code>Open3.capture3</code></td>
             <td>Captures stdout, stderr and process status.</td>
           </tr>
-          <tr>
-            <td><code>String command forms</code></td>
-            <td>May invoke shell interpretation; prefer separate arguments.</td>
-          </tr>
         </table>
+        <h3>Argument handling</h3>
+        <p>String command forms may invoke shell interpretation; prefer separate arguments.</p>
         <h3>Local example: runtime version</h3>
         <pre><code>require &quot;open3&quot;
 require &quot;rbconfig&quot;
@@ -164,6 +180,7 @@ puts out</code></pre>
           The os/exec package launches external programs without implicit shell
           interpretation.
         </p>
+        <h3>Process APIs</h3>
         <table>
           <tr>
             <th>API</th>
@@ -207,6 +224,7 @@ func main() {
           PHP has process-control APIs; availability depends on runtime
           configuration.
         </p>
+        <h3>Process APIs</h3>
         <table>
           <tr>
             <th>API</th>
@@ -229,6 +247,13 @@ func main() {
               String-based command execution APIs; avoid passing untrusted
               input.
             </td>
+          </tr>
+        </table>
+        <h3>Constants</h3>
+        <table>
+          <tr>
+            <th>Constant</th>
+            <th>Purpose</th>
           </tr>
           <tr>
             <td><code>PHP_BINARY</code></td>
@@ -258,6 +283,7 @@ if (is_resource($process)) {
           Node.js provides child_process; ordinary browser JavaScript has no OS
           process API.
         </p>
+        <h3>Process APIs</h3>
         <table>
           <tr>
             <th>API</th>
@@ -293,86 +319,8 @@ execFile(process.execPath, [&quot;--version&quot;], (error, stdout) =&gt; {
           >
         </p>
       </section>
-      <section>
-        <h2>07 / Security considerations</h2>
-        <p>
-          Launching a process is not the same as invoking a shell. Shells
-          interpret operators, substitutions and redirections; direct process
-          APIs pass arguments to the executable instead.
-        </p>
-        <p>
-          Prefer fixed executable paths, validated argument lists, least
-          privilege, timeouts and bounded output. Never concatenate untrusted
-          input into command strings. Direct argument passing does not eliminate
-          application-specific argument injection risks.
-        </p>
-      </section>
       <small>coronne.io</small>
     </main>
-    <script>
-      const search = document.getElementById("search");
-      const results = document.getElementById("search-results");
-      const sections = Array.from(document.querySelectorAll("main section"))
-        .filter((section) => section.querySelector("h2"))
-        .map((section) => ({
-          element: section,
-          title: section.querySelector("h2").textContent.trim(),
-        }));
-
-      function navigateTo(section) {
-        results.hidden = true;
-        search.value = "";
-        search.blur();
-        section.element.scrollIntoView({ behavior: "smooth", block: "start" });
-        section.element.classList.remove("highlight");
-        void section.element.offsetWidth;
-        section.element.classList.add("highlight");
-      }
-
-      function updateResults() {
-        const query = search.value.trim().toLowerCase();
-        results.replaceChildren();
-        if (!query) {
-          results.hidden = true;
-          return;
-        }
-        const matches = sections.filter((section) =>
-          section.title.toLowerCase().includes(query),
-        );
-        for (const section of matches) {
-          const button = document.createElement("button");
-          button.type = "button";
-          button.className = "search-result";
-          button.textContent = section.title;
-          button.addEventListener("click", () => navigateTo(section));
-          results.appendChild(button);
-        }
-        if (!matches.length) {
-          const empty = document.createElement("div");
-          empty.className = "search-empty";
-          empty.textContent = "No matching sections";
-          results.appendChild(empty);
-        }
-        results.hidden = false;
-      }
-
-      search.addEventListener("input", updateResults);
-      search.addEventListener("focus", updateResults);
-      search.addEventListener("keydown", (event) => {
-        if (event.key === "Enter" && !results.hidden) {
-          event.preventDefault();
-          results.querySelector(".search-result")?.click();
-        }
-        if (event.key === "Escape") {
-          results.hidden = true;
-          search.blur();
-        }
-      });
-      document.addEventListener("click", (event) => {
-        if (!event.target.closest(".search-container")) {
-          results.hidden = true;
-        }
-      });
-    </script>
+    <script src="./js/rce-reference.js"></script>
   </body>
 </html>

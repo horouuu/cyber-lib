@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width,initial-scale=1" name="viewport" />
+    <title>JWT Inspector</title>
+    <link href="./css/global.css" rel="stylesheet" />
+    <link href="./css/jwt-inspector.css" rel="stylesheet" />
+    <script src="./js/jwt-inspector.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <header class="page-header">
+        <a class="home-link" href="./index.html">
+          <svg
+            fill="none"
+            height="18"
+            stroke="currentColor"
+            stroke-width="2"
+            viewbox="0 0 24 24"
+            width="18"
+          >
+            <path d="m12 19-7-7 7-7M5 12h14"></path>
+          </svg>
+          CORONNE.IO
+        </a>
+      </header>
+      <h1>JWT Inspector</h1>
+      <p>
+        Local compact JWS inspection · no network requests · signatures are not
+        verified.
+      </p>
+      <div class="layout">
+        <div>
+          <div class="panel">
+            <div class="toolbar">
+              <button aria-pressed="true" id="view">View</button>
+              <button aria-pressed="false" id="edit" disabled>Edit</button>
+              <button id="construct">Construct</button>
+              <button id="copy">Copy JWT</button>
+              <button id="clear">Clear</button>
+              <button id="discard" hidden aria-label="Discard constructed JWT" title="Discard constructed JWT">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/>
+                </svg>
+              </button>
+            </div>
+            <label for="token"> Compact JWT </label>
+            <textarea
+              id="token"
+              placeholder="Paste a three-part JWT"
+              spellcheck="false"
+            ></textarea>
+            <p id="status" role="status"></p>
+          </div>
+          <div hidden="" id="parts"></div>
+        </div>
+        <aside class="panel">
+          <h2>JOSE headers</h2>
+          <input
+            aria-label="Search headers"
+            id="filter"
+            placeholder="Search headers…"
+          />
+          <div id="refs"></div>
+          <p>
+            <small>
+              Common registered JWS/JWE parameters; private extensions may also
+              exist. This inspector handles three-part JWS only.
+            </small>
+          </p>
+          <a href="https://www.iana.org/assignments/jose/jose.xhtml">
+            IANA JOSE registry
+          </a>
+        </aside>
+      </div>
+    </main>
+  </body>
+</html>

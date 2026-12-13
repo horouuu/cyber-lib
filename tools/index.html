@@ -69,10 +69,34 @@
               process APIs · argument handling · output capture · security</span
             >
           </a>
+          <a class="card" href="sql-reference.html">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <ellipse cx="12" cy="5" rx="9" ry="3" />
+              <path d="M3 5v14a9 3 0 0 0 18 0V5" />
+              <path d="M3 12a9 3 0 0 0 18 0" />
+            </svg>
+            <h3>SQL Injection Reference</h3>
+            <span class="keywords" hidden>
+              SQL SQLi MySQL MariaDB PostgreSQL MSSQL Oracle SQLite
+              information_schema metadata comments UNION LIMIT OFFSET CASE WHEN
+              IF CONCAT XML XXE OOB LOAD_FILE INFILE OUTFILE
+            </span>
+          </a>
         </div>
       </section>
       <section>
-        <h2>02 / Encoding Utilities</h2>
+        <h2>02 / Web Utilities</h2>
         <div class="grid">
           <a class="card" href="url-converter.html">
             <svg
@@ -94,54 +118,35 @@
               >Percent encoding · Base64URL · Padding · encode · decode</span
             >
           </a>
+          <a class="card" href="jwt-inspector.html">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="8" cy="15" r="5" />
+              <path d="m12 11 9-9" />
+              <path d="m17 6 4 4" />
+              <path d="m14 9 3 3" />
+            </svg>
+            <h3>JWT Inspector</h3>
+            <span class="keywords" hidden>
+              JWT JWS JOSE JSON Web Token Base64URL Header Payload Signature
+              Decode Encode Inspector Editor Bytes
+            </span>
+          </a>
         </div>
       </section>
       <p id="empty" hidden>No matching resources.</p>
       <footer><small>coronne.io</small></footer>
     </main>
-    <script>
-      const search = document.getElementById("search");
-      const count = document.getElementById("count");
-      const empty = document.getElementById("empty");
-      const sections = [...document.querySelectorAll("main section")];
-      const cards = [...document.querySelectorAll(".card")];
-
-      function updateResults() {
-        const terms = search.value
-          .toLowerCase()
-          .trim()
-          .split(/\s+/)
-          .filter(Boolean);
-        let visible = 0;
-
-        for (const card of cards) {
-          const category = card
-            .closest("section")
-            .querySelector("h2").textContent;
-          const content = (category + " " + card.textContent).toLowerCase();
-          card.hidden = !terms.every((term) => content.includes(term));
-          if (!card.hidden) visible++;
-        }
-
-        for (const section of sections) {
-          section.hidden = !section.querySelector(".card:not([hidden])");
-        }
-
-        count.textContent = `${visible} ${visible === 1 ? "resource" : "resources"}`;
-        empty.hidden = visible !== 0;
-      }
-
-      search.addEventListener("input", updateResults);
-      search.addEventListener("keydown", (event) => {
-        if (event.key === "Enter") {
-          document.querySelector(".card:not([hidden])")?.click();
-        }
-        if (event.key === "Escape") {
-          search.value = "";
-          updateResults();
-        }
-      });
-      updateResults();
-    </script>
+    <script src="./js/index.js"></script>
   </body>
 </html>
