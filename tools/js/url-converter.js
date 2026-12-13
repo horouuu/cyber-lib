@@ -38,10 +38,8 @@
           Uint8Array.from(atob(v), (c) => c.charCodeAt(0)),
         );
       }
+      let decoding = false;
       function update() {
-        const decoding =
-          document.querySelector("input[name=direction]:checked").value ===
-          "decode";
         document.getElementById("urlSettings").hidden = decoding;
         document.getElementById("removePaddingLabel").hidden = decoding;
         document.getElementById("intermediateLabel").textContent = decoding
@@ -106,9 +104,16 @@
           output.value = "Invalid Unicode input";
         }
       }
-      document
-        .querySelectorAll("input[name=direction]")
-        .forEach((el) => el.addEventListener("change", update));
+      const directions = document.querySelectorAll("button[name=direction]");
+      directions.forEach((button) => {
+        button.addEventListener("click", () => {
+          decoding = button.value === "decode";
+          directions.forEach((item) => {
+            item.setAttribute("aria-pressed", String(item === button));
+          });
+          update();
+        });
+      });
       input.addEventListener("input", update);
       filter.addEventListener("input", update);
       document
