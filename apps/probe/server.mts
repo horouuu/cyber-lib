@@ -96,6 +96,7 @@ const server = http.createServer(
 
       var counter = 0;
       res.flushHeaders();
+      res.write(": Connected!\n\n");
 
       const callback = (s: RequestSerializer) => {
         const formatSSE = (str: string): string =>

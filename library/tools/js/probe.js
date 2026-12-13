@@ -70,14 +70,14 @@ async function connect() {
     if (!response.ok || !response.headers.get("content-type")?.startsWith("text/event-stream")) {
       throw new Error("Unexpected stream response");
     }
-    connection.textContent = "Live · private.probe.coronne.io";
+    connection.textContent = "Live: private.probe.coronne.io";
     connection.toggleAttribute("data-live", true);
     await readRecords(response.body);
   } catch (error) {
     console.warn("Probe stream unavailable", error);
   }
   connection.toggleAttribute("data-live", false);
-  connection.textContent = "Disconnected · Retrying in 5 seconds";
+  connection.textContent = "Disconnected. Retrying in 5 seconds...";
   setTimeout(connect, 5000);
 }
 
