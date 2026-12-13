@@ -112,9 +112,17 @@ const server = http.createServer(
         counter += 1;
       };
 
+      const heartbeat = setInterval(() => {
+        res.write(": heartbeat\n\n");
+      }, 15_000);
+
       events.on("log", callback);
 
-      res.once("close", callback);
+      res.once("close", () => {
+        clearInterval(heartbeat);
+        events.off("log", callback);
+      });
+
       return;
     }
 
