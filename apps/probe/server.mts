@@ -128,6 +128,11 @@ const server = http.createServer(
     }
 
     if (incomingUrl.pathname !== "/logs") {
+      res.writeHead(200, {
+        "Content-Type": "text/plain",
+        "Cache-Control": "no-cache",
+        "access-control-allow-origin": "https://library.coronne.io",
+      });
       const serializer = await RequestSerializer.create(req);
       events.emit("log", serializer.toString());
     }
