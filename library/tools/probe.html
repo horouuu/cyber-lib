@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Probe Log | CORONNE.IO</title>
+    <link rel="stylesheet" href="./css/global.css" />
+    <link rel="stylesheet" href="./css/probe.css" />
+  </head>
+  <body>
+    <main>
+      <header class="page-header">
+        <a href="./index.html" class="home-link" aria-label="Return to directory">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="m12 19-7-7 7-7" />
+            <path d="M19 12H5" />
+          </svg>
+          <span>CORONNE.IO</span>
+        </a>
+      </header>
+      <h1>Probe Log</h1>
+      <div class="toolbar">
+        <span id="status" role="status">Connecting…</span>
+        <button id="clear" disabled>Clear log</button>
+      </div>
+      <p id="empty">No requests yet. New requests will appear here.</p>
+      <section id="records" aria-label="Latest 200 requests"></section>
+      <small>Latest 200 requests · Request line and headers only</small>
+      <template id="record">
+        <details>
+          <summary>
+            <small></small>
+            <strong></strong>
+            <code></code>
+            <time></time>
+          </summary>
+          <pre></pre>
+        </details>
+      </template>
+    </main>
+    <script src="./js/probe.js"></script>
+  </body>
+</html>
