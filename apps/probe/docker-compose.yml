@@ -1,0 +1,7 @@
+services:
+  probe:
+    build: .
+    container_name: probe
+    restart: unless-stopped
+    ports:
+      - 8085:80

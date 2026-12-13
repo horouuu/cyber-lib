@@ -1,8 +1,8 @@
 import http, { type IncomingMessage, type ServerResponse } from "node:http";
 import { EventEmitter } from "node:events";
 
-const HOST: string = "127.0.0.1";
-const PORT: number = 8080;
+const HOST: string = "0.0.0.0";
+const PORT: number = 80;
 
 var counter: number = 0;
 const events = new EventEmitter();
