@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width,initial-scale=1" name="viewport" />
+    <title>Process Execution Reference</title>
+    <link rel="stylesheet" href="./css/global.css" />
+    <link rel="stylesheet" href="./css/reference.css" />
+  </head>
+  <body>
+    <main>
+      <a href="./index.html" class="home-link" aria-label="Return to directory">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="m12 19-7-7 7-7" />
+          <path d="M19 12H5" />
+        </svg>
+        <span>CORONNE.IO</span>
+      </a>
+      <h1>Process Execution - Language Reference</h1>
+      <div class="search-container">
+        <input
+          type="search"
+          id="search"
+          placeholder="Search languages..."
+          autocomplete="off"
+          aria-label="Search tool sections"
+        />
+        <div id="search-results" hidden></div>
+      </div>
+      <section>
+        <h2>01 / Java</h2>
+        <p>JVM process APIs. Prefer ProcessBuilder with separate arguments.</p>
+        <table>
+          <tr>
+            <th>API</th>
+            <th>Purpose</th>
+          </tr>
+          <tr>
+            <td><code>ProcessBuilder</code></td>
+            <td>
+              Starts a child process using an argument list; no implicit shell.
+            </td>
+          </tr>
+          <tr>
+            <td><code>Runtime.exec</code></td>
+            <td>
+              Legacy process API; string overload tokenizes input rather than
+              interpreting shell syntax.
+            </td>
+          </tr>
+          <tr>
+            <td><code>Process.waitFor</code></td>
+            <td>Waits for completion and returns exit status.</td>
+          </tr>
+          <tr>
+            <td><code>Process.getInputStream</code></td>
+            <td>Reads child standard output.</td>
+          </tr>
+        </table>
+        <h3>Local example: runtime version</h3>
+        <pre><code>var process = new ProcessBuilder(&quot;java&quot;, &quot;-version&quot;)
+    .inheritIO().start();
+int status = process.waitFor();</code></pre>
+        <p>
+          <a
+            href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/ProcessBuilder.html"
+            >Official documentation</a
+          >
+        </p>
+      </section>
+      <section>
+        <h2>02 / Python</h2>
+        <p>The subprocess module manages child processes.</p>
+        <table>
+          <tr>
+            <th>API</th>
+            <th>Purpose</th>
+          </tr>
+          <tr>
+            <td><code>subprocess.run</code></td>
+            <td>Runs a process and waits for completion.</td>
+          </tr>
+          <tr>
+            <td><code>subprocess.Popen</code></td>
+            <td>Provides lower-level process lifecycle and stream control.</td>
+          </tr>
+          <tr>
+            <td><code>capture_output</code></td>
+            <td>Captures stdout and stderr when enabled.</td>
+          </tr>
+          <tr>
+            <td><code>shell</code></td>
+            <td>
+              Defaults to False; enabling shell interpretation increases
+              injection risk.
+            </td>
+          </tr>
+        </table>
+        <h3>Local example: runtime version</h3>
+        <pre><code>import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;--version&quot;],
+    capture_output=True, text=True, check=True
+)
+print(result.stdout)</code></pre>
+        <p>
+          <a href="https://docs.python.org/3/library/subprocess.html"
+            >Official documentation</a
+          >
+        </p>
+      </section>
+      <section>
+        <h2>03 / Ruby</h2>
+        <p>Ruby provides process APIs in Kernel and Open3.</p>
+        <table>
+          <tr>
+            <th>API</th>
+            <th>Purpose</th>
+          </tr>
+          <tr>
+            <td><code>system</code></td>
+            <td>Runs a child process and reports success.</td>
+          </tr>
+          <tr>
+            <td><code>Process.spawn</code></td>
+            <td>Starts a child process and returns its PID.</td>
+          </tr>
+          <tr>
+            <td><code>Open3.capture3</code></td>
+            <td>Captures stdout, stderr and process status.</td>
+          </tr>
+          <tr>
+            <td><code>String command forms</code></td>
+            <td>May invoke shell interpretation; prefer separate arguments.</td>
+          </tr>
+        </table>
+        <h3>Local example: runtime version</h3>
+        <pre><code>require &quot;open3&quot;
+require &quot;rbconfig&quot;
+
+out, err, status = Open3.capture3(RbConfig.ruby, &quot;--version&quot;)
+puts out</code></pre>
+        <p>
+          <a href="https://docs.ruby-lang.org/en/master/Open3.html"
+            >Official documentation</a
+          >
+        </p>
+      </section>
+      <section>
+        <h2>04 / Golang</h2>
+        <p>
+          The os/exec package launches external programs without implicit shell
+          interpretation.
+        </p>
+        <table>
+          <tr>
+            <th>API</th>
+            <th>Purpose</th>
+          </tr>
+          <tr>
+            <td><code>exec.Command</code></td>
+            <td>Constructs a command with separate arguments.</td>
+          </tr>
+          <tr>
+            <td><code>CommandContext</code></td>
+            <td>Associates a command with cancellation.</td>
+          </tr>
+          <tr>
+            <td><code>Run</code></td>
+            <td>Starts a command and waits for completion.</td>
+          </tr>
+          <tr>
+            <td><code>CombinedOutput</code></td>
+            <td>Captures stdout and stderr together.</td>
+          </tr>
+        </table>
+        <h3>Local example: runtime version</h3>
+        <pre><code>package main
+
+import (
+    &quot;fmt&quot;
+    &quot;os/exec&quot;
+)
+
+func main() {
+    out, err := exec.Command(&quot;go&quot;, &quot;version&quot;).CombinedOutput()
+    fmt.Printf(&quot;%s&quot;, out)
+    if err != nil { fmt.Println(err) }
+}</code></pre>
+        <p><a href="https://pkg.go.dev/os/exec">Official documentation</a></p>
+      </section>
+      <section>
+        <h2>05 / PHP</h2>
+        <p>
+          PHP has process-control APIs; availability depends on runtime
+          configuration.
+        </p>
+        <table>
+          <tr>
+            <th>API</th>
+            <th>Purpose</th>
+          </tr>
+          <tr>
+            <td><code>proc_open</code></td>
+            <td>
+              Starts a process with configurable streams; array form avoids
+              shell interpretation.
+            </td>
+          </tr>
+          <tr>
+            <td><code>proc_close</code></td>
+            <td>Closes the process and returns its exit status.</td>
+          </tr>
+          <tr>
+            <td><code>exec / system / shell_exec</code></td>
+            <td>
+              String-based command execution APIs; avoid passing untrusted
+              input.
+            </td>
+          </tr>
+          <tr>
+            <td><code>PHP_BINARY</code></td>
+            <td>Identifies the current PHP executable.</td>
+          </tr>
+        </table>
+        <h3>Local example: runtime version</h3>
+        <pre><code>&lt;?php
+// PHP 7.4+; run from a local CLI environment.
+$process = proc_open(
+    [PHP_BINARY, &quot;-v&quot;],
+    [1 =&gt; STDOUT, 2 =&gt; STDERR],
+    $pipes
+);
+if (is_resource($process)) {
+    proc_close($process);
+}</code></pre>
+        <p>
+          <a href="https://www.php.net/manual/en/function.proc-open.php"
+            >Official documentation</a
+          >
+        </p>
+      </section>
+      <section>
+        <h2>06 / JavaScript</h2>
+        <p>
+          Node.js provides child_process; ordinary browser JavaScript has no OS
+          process API.
+        </p>
+        <table>
+          <tr>
+            <th>API</th>
+            <th>Purpose</th>
+          </tr>
+          <tr>
+            <td><code>execFile</code></td>
+            <td>Runs an executable directly by default.</td>
+          </tr>
+          <tr>
+            <td><code>spawn</code></td>
+            <td>Starts a process with streaming I/O.</td>
+          </tr>
+          <tr>
+            <td><code>exec</code></td>
+            <td>Uses shell interpretation; avoid untrusted command strings.</td>
+          </tr>
+          <tr>
+            <td><code>spawnSync</code></td>
+            <td>Synchronous process execution; blocks the event loop.</td>
+          </tr>
+        </table>
+        <h3>Local example: runtime version</h3>
+        <pre><code>const { execFile } = require(&quot;node:child_process&quot;);
+
+execFile(process.execPath, [&quot;--version&quot;], (error, stdout) =&gt; {
+  if (error) throw error;
+  console.log(stdout);
+});</code></pre>
+        <p>
+          <a href="https://nodejs.org/api/child_process.html"
+            >Official documentation</a
+          >
+        </p>
+      </section>
+      <section>
+        <h2>07 / Security considerations</h2>
+        <p>
+          Launching a process is not the same as invoking a shell. Shells
+          interpret operators, substitutions and redirections; direct process
+          APIs pass arguments to the executable instead.
+        </p>
+        <p>
+          Prefer fixed executable paths, validated argument lists, least
+          privilege, timeouts and bounded output. Never concatenate untrusted
+          input into command strings. Direct argument passing does not eliminate
+          application-specific argument injection risks.
+        </p>
+      </section>
+      <small>coronne.io</small>
+    </main>
+    <script>
+      const search = document.getElementById("search");
+      const results = document.getElementById("search-results");
+      const sections = Array.from(document.querySelectorAll("main section"))
+        .filter((section) => section.querySelector("h2"))
+        .map((section) => ({
+          element: section,
+          title: section.querySelector("h2").textContent.trim(),
+        }));
+
+      function navigateTo(section) {
+        results.hidden = true;
+        search.value = "";
+        search.blur();
+        section.element.scrollIntoView({ behavior: "smooth", block: "start" });
+        section.element.classList.remove("highlight");
+        void section.element.offsetWidth;
+        section.element.classList.add("highlight");
+      }
+
+      function updateResults() {
+        const query = search.value.trim().toLowerCase();
+        results.replaceChildren();
+        if (!query) {
+          results.hidden = true;
+          return;
+        }
+        const matches = sections.filter((section) =>
+          section.title.toLowerCase().includes(query),
+        );
+        for (const section of matches) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "search-result";
+          button.textContent = section.title;
+          button.addEventListener("click", () => navigateTo(section));
+          results.appendChild(button);
+        }
+        if (!matches.length) {
+          const empty = document.createElement("div");
+          empty.className = "search-empty";
+          empty.textContent = "No matching sections";
+          results.appendChild(empty);
+        }
+        results.hidden = false;
+      }
+
+      search.addEventListener("input", updateResults);
+      search.addEventListener("focus", updateResults);
+      search.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" && !results.hidden) {
+          event.preventDefault();
+          results.querySelector(".search-result")?.click();
+        }
+        if (event.key === "Escape") {
+          results.hidden = true;
+          search.blur();
+        }
+      });
+      document.addEventListener("click", (event) => {
+        if (!event.target.closest(".search-container")) {
+          results.hidden = true;
+        }
+      });
+    </script>
+  </body>
+</html>

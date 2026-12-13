@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Directory | CORONNE.IO</title>
+    <link rel="stylesheet" href="./css/global.css" />
+    <link rel="stylesheet" href="./css/directory.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="tag">CORONNE.IO</div>
+        <h1>Tools &amp; References</h1>
+        <p>
+          A personal directory of security references and developer utilities.
+        </p>
+      </header>
+      <div class="search-container">
+        <input
+          type="search"
+          id="search"
+          placeholder="Search tools and references..."
+          aria-label="Search directory"
+          autocomplete="off"
+        />
+      </div>
+      <small id="count" aria-live="polite">3 resources</small>
+      <section>
+        <h2>01 / Security References</h2>
+        <div class="grid">
+          <a class="card" href="tool-reference.html">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+            <h3>Web Security - Tool Reference</h3>
+            <span class="keywords" hidden
+              >Subfinder · Katana · HTTPX · curl · wget · command-line · flags ·
+              scope</span
+            >
+          </a>
+          <a class="card" href="rce-reference.html">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <rect x="3" y="4" width="18" height="16" rx="2" />
+              <path d="m7 9 3 3-3 3m6 0h4" />
+            </svg>
+            <h3>Process Execution - Language Reference</h3>
+            <span class="keywords" hidden
+              >Java · Python · Ruby · Go · Golang · PHP · JavaScript · Node.js ·
+              process APIs · argument handling · output capture · security</span
+            >
+          </a>
+        </div>
+      </section>
+      <section>
+        <h2>02 / Encoding Utilities</h2>
+        <div class="grid">
+          <a class="card" href="url-converter.html">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <rect x="4" y="3" width="5" height="8" rx="2" />
+              <path d="M15 3h2v8m-2 0h4M4 15h2v6m-2 0h4" />
+              <rect x="15" y="14" width="5" height="8" rx="2" />
+            </svg>
+            <h3>URL / Base64 Converter</h3>
+            <span class="keywords" hidden
+              >Percent encoding · Base64URL · Padding · encode · decode</span
+            >
+          </a>
+        </div>
+      </section>
+      <p id="empty" hidden>No matching resources.</p>
+      <footer><small>coronne.io</small></footer>
+    </main>
+    <script>
+      const search = document.getElementById("search");
+      const count = document.getElementById("count");
+      const empty = document.getElementById("empty");
+      const sections = [...document.querySelectorAll("main section")];
+      const cards = [...document.querySelectorAll(".card")];
+
+      function updateResults() {
+        const terms = search.value
+          .toLowerCase()
+          .trim()
+          .split(/\s+/)
+          .filter(Boolean);
+        let visible = 0;
+
+        for (const card of cards) {
+          const category = card
+            .closest("section")
+            .querySelector("h2").textContent;
+          const content = (category + " " + card.textContent).toLowerCase();
+          card.hidden = !terms.every((term) => content.includes(term));
+          if (!card.hidden) visible++;
+        }
+
+        for (const section of sections) {
+          section.hidden = !section.querySelector(".card:not([hidden])");
+        }
+
+        count.textContent = `${visible} ${visible === 1 ? "resource" : "resources"}`;
+        empty.hidden = visible !== 0;
+      }
+
+      search.addEventListener("input", updateResults);
+      search.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          document.querySelector(".card:not([hidden])")?.click();
+        }
+        if (event.key === "Escape") {
+          search.value = "";
+          updateResults();
+        }
+      });
+      updateResults();
+    </script>
+  </body>
+</html>
