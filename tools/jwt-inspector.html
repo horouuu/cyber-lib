@@ -26,57 +26,56 @@
         </a>
       </header>
       <h1>JWT Inspector</h1>
-      <p>
-        Local compact JWS inspection · no network requests · signatures are not
-        verified.
-      </p>
-      <nav class="jwt-tabs" aria-label="JWTs">
-        <button id="add-jwt" aria-label="New JWT tab" title="New JWT tab">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
-            <path d="M12 5v14M5 12h14"/>
-          </svg>
-        </button>
-      </nav>
-      <template id="inspector">
-        <div class="layout">
-          <div>
-            <div class="panel">
-              <div class="toolbar">
-                <button aria-pressed="false" id="edit" disabled>Edit</button>
-                <button id="copy">Copy JWT</button>
-                <button id="clear">Clear</button>
-                <button id="load-template">Load Template</button>
+      <div class="layout">
+        <div>
+          <nav class="jwt-tabs" aria-label="JWTs">
+            <button id="add-jwt" aria-label="New JWT tab" title="New JWT tab">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+                <path d="M12 5v14M5 12h14"/>
+              </svg>
+            </button>
+            <span class="tab-hint">Press + to create a new JWT…</span>
+          </nav>
+          <template id="inspector">
+            <div>
+              <div class="panel">
+                <div class="toolbar">
+                  <button aria-pressed="false" id="edit" disabled>Edit</button>
+                  <button id="copy">Copy JWT</button>
+                  <button id="clear">Clear</button>
+                  <button id="load-template">Load Template</button>
+                </div>
+                <label for="token"> Compact JWT </label>
+                <textarea
+                  id="token"
+                  placeholder="Paste a three-part JWT"
+                  spellcheck="false"
+                ></textarea>
+                <p id="status" role="status"></p>
               </div>
-              <label for="token"> Compact JWT </label>
-              <textarea
-                id="token"
-                placeholder="Paste a three-part JWT"
-                spellcheck="false"
-              ></textarea>
-              <p id="status" role="status"></p>
+              <div hidden="" id="parts"></div>
             </div>
-            <div hidden="" id="parts"></div>
-          </div>
-          <aside class="panel">
-            <h2>JOSE headers</h2>
-            <input
-              aria-label="Search headers"
-              id="filter"
-              placeholder="Search headers…"
-            />
-            <div id="refs"></div>
-            <p>
-              <small>
-                Common registered JWS/JWE parameters; private extensions may also
-                exist. This inspector handles three-part JWS only.
-              </small>
-            </p>
-            <a href="https://www.iana.org/assignments/jose/jose.xhtml">
-              IANA JOSE registry
-            </a>
-          </aside>
+          </template>
         </div>
-      </template>
+        <aside class="panel">
+          <h2>JOSE headers</h2>
+          <input
+            aria-label="Search headers"
+            id="filter"
+            placeholder="Search headers…"
+          />
+          <div id="refs"></div>
+          <p>
+            <small>
+              Common registered JWS/JWE parameters; private extensions may also
+              exist. This inspector handles three-part JWS only.
+            </small>
+          </p>
+          <a href="https://www.iana.org/assignments/jose/jose.xhtml">
+            IANA JOSE registry
+          </a>
+        </aside>
+      </div>
     </main>
   </body>
 </html>

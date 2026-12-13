@@ -50,6 +50,7 @@ p,small {
 }
 
 .layout {
+  margin-top: 16px;
   display: grid;
   grid-template-columns: minmax(0,1fr) 300px;
   gap: 18px;
@@ -218,6 +219,7 @@ aside {
 
 .jwt-tabs {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
   gap: 8px;
   padding-bottom: 12px;
@@ -236,4 +238,14 @@ aside {
 .jwt-tab button:last-child {
   border-radius: 0 6px 6px 0;
   padding-inline: 10px;
+}
+
+.tab-hint {
+  flex: 1;
+  color: #b7bec9;
+  font-size: 14px;
+}
+
+.jwt-tab ~ .tab-hint {
+  display: none;
 }

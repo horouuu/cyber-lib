@@ -10,8 +10,8 @@ function selectTab(selected) {
   }
 }
 
-addTab.onclick = () => {
-  const number = ++sequence;
+function createTab() {
+  const number = String(++sequence).padStart(2, "0");
   const group = document.createElement("div");
   const button = document.createElement("button");
   const close = document.createElement("button");
@@ -39,25 +39,11 @@ addTab.onclick = () => {
   tabs.push(tab);
   selectTab(tab);
   initializeInspector(panel, "jwt-" + number + "-");
-};
+}
 
-function initializeInspector(root, prefix) {
-  const elements = new Map();
-  for (const node of root.querySelectorAll("[id]")) {
-    elements.set(node.id, node);
-    node.dataset.control = node.id;
-    node.id = prefix + node.id;
-  }
-  root.querySelector("label").htmlFor = elements.get("token").id;
-
-  const $ = (id) => elements.get(id),
-    token = $("token"),
-    parts = $("parts"),
-    status = $("status");
-
-  let editing = false,
-    original = null;
-
+function initializeReferences() {
+  const filter = document.getElementById("filter");
+  const list = document.getElementById("refs");
   const refs = {
     alg: "Cryptographic algorithm",
     typ: "Media type of the complete token",
@@ -86,10 +72,10 @@ function initializeInspector(root, prefix) {
   };
 
   function showRefs() {
-    $("refs").replaceChildren();
+    list.replaceChildren();
 
     for (const [k, v] of Object.entries(refs)) {
-      if (!(k + " " + v).toLowerCase().includes($("filter").value.toLowerCase()))
+      if (!(k + " " + v).toLowerCase().includes(filter.value.toLowerCase()))
         continue;
 
       const d = document.createElement("div");
@@ -102,12 +88,34 @@ function initializeInspector(root, prefix) {
       s.textContent = v;
 
       d.append(c, s);
-      $("refs").append(d);
+      list.append(d);
     }
   }
 
-  $("filter").oninput = showRefs;
+  filter.oninput = showRefs;
   showRefs();
+}
+
+initializeReferences();
+addTab.onclick = createTab;
+createTab();
+
+function initializeInspector(root, prefix) {
+  const elements = new Map();
+  for (const node of root.querySelectorAll("[id]")) {
+    elements.set(node.id, node);
+    node.dataset.control = node.id;
+    node.id = prefix + node.id;
+  }
+  root.querySelector("label").htmlFor = elements.get("token").id;
+
+  const $ = (id) => elements.get(id),
+    token = $("token"),
+    parts = $("parts"),
+    status = $("status");
+
+  let editing = false,
+    original = null;
 
   function decode(s) {
     if (!/^[A-Za-z0-9_-]*$/.test(s) || s.length % 4 === 1)
