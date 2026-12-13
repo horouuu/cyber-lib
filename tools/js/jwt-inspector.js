@@ -303,7 +303,7 @@ function render() {
     }
 
     status.textContent = draftSource
-      ? "Edit the fields below. Finish loads the draft without signing it."
+      ? "Edit the fields below."
       : "Decoded successfully.";
 
     function update() {
@@ -357,7 +357,10 @@ function mode(v) {
   for (const id of ["view", "copy", "clear"]) $(id).disabled = constructing;
   $("view").setAttribute("aria-pressed", String(!v));
   $("edit").setAttribute("aria-pressed", String(v && !constructing));
-  $("construct").textContent = constructing ? "Finish" : "Construct";
+  const action = constructing ? "Finish JWT" : "Construct JWT";
+  $("construct").title = action;
+  $("construct").setAttribute("aria-label", action);
+  $("construct-icon").setAttribute("d", constructing ? "M4 12l5 5L20 6" : "M12 5v14M5 12h14");
   $("construct").disabled = false;
   $("discard").hidden = !constructing;
   render();

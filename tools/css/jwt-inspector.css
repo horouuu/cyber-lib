@@ -95,13 +95,33 @@ button:disabled {
   cursor: not-allowed;
 }
 
+.draft-actions {
+  display: flex;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+.draft-actions button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+}
+
 #discard {
-  margin-left: auto;
   color: #ffb4a9;
 }
 
-#discard svg {
-  vertical-align: middle;
+#construct:enabled {
+  color: #86efac;
+  background: #153427;
+  border-color: #28764c;
+}
+
+#construct:enabled:hover {
+  background: #205139;
+  border-color: #86efac;
 }
 
 button:enabled:hover,button[aria-pressed=true] {
