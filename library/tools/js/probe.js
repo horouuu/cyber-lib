@@ -70,7 +70,7 @@ async function connect() {
     if (!response.ok || !response.headers.get("content-type")?.startsWith("text/event-stream")) {
       throw new Error("Unexpected stream response");
     }
-    connection.textContent = "Live: private.probe.coronne.io";
+    connection.textContent = "Live: probe.private.coronne.io";
     connection.toggleAttribute("data-live", true);
     await readRecords(response.body);
   } catch (error) {
