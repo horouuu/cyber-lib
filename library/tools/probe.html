@@ -32,7 +32,10 @@
           <span>CORONNE.IO</span>
         </a>
       </header>
-      <h1>Probe Log</h1>
+      <div class="toolbar">
+        <h1>Probe Log</h1>
+        <button id="toggle-origins" aria-controls="origin-panel" aria-expanded="true">Hide origins</button>
+      </div>
       <div class="probe-layout">
         <div class="log">
           <div class="toolbar">
@@ -43,7 +46,7 @@
           <section id="records" aria-label="Latest 200 requests"></section>
           <small>Displaying latest 200 requests</small>
         </div>
-        <aside aria-labelledby="origins-heading">
+        <aside id="origin-panel" aria-labelledby="origins-heading">
           <div class="toolbar">
             <h2 id="origins-heading">Allowed origins</h2>
             <button id="refresh">Refresh</button>

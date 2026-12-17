@@ -79,3 +79,10 @@ aside button { font-size: 13px; padding: 6px 10px; }
   aside { grid-row: 1; }
   .toolbar { flex-wrap: wrap; }
 }
+
+.probe-layout:has(aside[hidden]) { grid-template-columns: minmax(0, 1fr); }
+#origins button:enabled:is(:hover, :focus-visible) {
+  color: #ffb4b4;
+  border-color: #ff7373;
+  background: #451f26;
+}

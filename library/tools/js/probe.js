@@ -155,3 +155,12 @@ originForm.addEventListener("submit", event => {
 
 refresh.addEventListener("click", () => updateOrigins());
 updateOrigins();
+
+const originToggle = document.getElementById("toggle-origins");
+const originPanel = document.getElementById("origin-panel");
+
+originToggle.addEventListener("click", () => {
+  originPanel.hidden = !originPanel.hidden;
+  originToggle.setAttribute("aria-expanded", String(!originPanel.hidden));
+  originToggle.textContent = originPanel.hidden ? "Show origins" : "Hide origins";
+});
