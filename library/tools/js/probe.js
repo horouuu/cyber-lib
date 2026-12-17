@@ -82,3 +82,76 @@ async function connect() {
 }
 
 connect();
+
+const originForm = document.getElementById("origin-form");
+const originInput = document.getElementById("origin");
+const originList = document.getElementById("origins");
+const originStatus = document.getElementById("origin-status");
+const refresh = document.getElementById("refresh");
+
+async function requestOrigins(method, origin) {
+  const url = new URL("https://probe.private.coronne.io/origins");
+  if (origin) url.searchParams.set("origin", origin);
+  const response = await fetch(url, { method, cache: "no-store" });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.message || "Origin request failed.");
+  return data;
+}
+
+function originRow(origin) {
+  const row = document.createElement("li");
+  row.textContent = origin;
+  const remove = document.createElement("button");
+  remove.textContent = "Remove";
+  remove.setAttribute("aria-label", "Remove " + origin);
+  remove.addEventListener("click", () => updateOrigins("DELETE", origin));
+  row.append(remove);
+  return row;
+}
+
+async function updateOrigins(method = "GET", origin) {
+  if (refresh.disabled) return;
+  const buttons = document.querySelectorAll("aside button");
+  buttons.forEach(button => button.disabled = true);
+  originInput.readOnly = true;
+  originStatus.removeAttribute("data-error");
+  originStatus.textContent = "Loading origins…";
+  let message = "";
+  try {
+    if (method !== "GET") {
+      const result = await requestOrigins(method, origin);
+      message = result.message;
+      if (method === "POST") originForm.reset();
+    }
+    const { hosts } = await requestOrigins("GET");
+    originList.replaceChildren(...hosts.map(originRow));
+    originStatus.textContent = message || (hosts.length ? "" : "No allowed origins.");
+  } catch (error) {
+    originStatus.toggleAttribute("data-error", true);
+    originStatus.textContent = message
+      ? message + ". Could not refresh the list."
+      : "Could not update origins. " + error.message;
+  } finally {
+    originInput.readOnly = false;
+    buttons.forEach(button => button.disabled = false);
+  }
+}
+
+originForm.addEventListener("submit", event => {
+  event.preventDefault();
+  const origin = originInput.value.trim();
+  try {
+    const url = new URL(origin);
+    if (["http:", "https:"].includes(url.protocol) && url.origin === origin) {
+      updateOrigins("POST", origin);
+      return;
+    }
+  } catch {
+    // Show the same guidance for malformed URLs and unsupported origins.
+  }
+  originStatus.toggleAttribute("data-error", true);
+  originStatus.textContent = "Enter an HTTP or HTTPS origin without a path or trailing slash.";
+});
+
+refresh.addEventListener("click", () => updateOrigins());
+updateOrigins();

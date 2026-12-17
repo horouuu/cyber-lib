@@ -33,13 +33,31 @@
         </a>
       </header>
       <h1>Probe Log</h1>
-      <div class="toolbar">
-        <span id="status" role="status">Connecting…</span>
-        <button id="clear" disabled>Clear log</button>
+      <div class="probe-layout">
+        <div class="log">
+          <div class="toolbar">
+            <span id="status" role="status">Connecting…</span>
+            <button id="clear" disabled>Clear log</button>
+          </div>
+          <p id="empty">No requests yet. New requests will appear here.</p>
+          <section id="records" aria-label="Latest 200 requests"></section>
+          <small>Displaying latest 200 requests</small>
+        </div>
+        <aside aria-labelledby="origins-heading">
+          <div class="toolbar">
+            <h2 id="origins-heading">Allowed origins</h2>
+            <button id="refresh">Refresh</button>
+          </div>
+          <form id="origin-form">
+            <input id="origin" aria-label="Origin" type="url" required
+              placeholder="https://example.com" autocomplete="off" />
+            <button>Add</button>
+          </form>
+          <small>Changes reset when Probe restarts.</small>
+          <div id="origin-status" role="status"></div>
+          <ul id="origins"></ul>
+        </aside>
       </div>
-      <p id="empty">No requests yet. New requests will appear here.</p>
-      <section id="records" aria-label="Latest 200 requests"></section>
-      <small>Displaying latest 200 requests</small>
       <template id="record">
         <details>
           <summary>
