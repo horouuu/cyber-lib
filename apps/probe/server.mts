@@ -142,6 +142,7 @@ const server = http.createServer(
       res.writeHead(200, {
         "Content-Type": "text/plain",
         "Cache-Control": "no-cache",
+        "access-control-allow-headers": "X-Pwn",
         Vary: "Origin",
       });
       const serializer = await RequestSerializer.create(req);
