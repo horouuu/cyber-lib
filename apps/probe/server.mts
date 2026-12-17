@@ -128,10 +128,21 @@ const server = http.createServer(
     }
 
     if (incomingUrl.pathname !== "/logs") {
+      const origin = req.headers["origin"];
+
+      const allowedOrigins = [
+        "https://library.coronne.io",
+        "http://library.coronne.io",
+      ];
+
+      if (origin && allowedOrigins.includes(origin)) {
+        res.setHeader("Access-Control-Allow-Origin", origin);
+      }
+
       res.writeHead(200, {
         "Content-Type": "text/plain",
         "Cache-Control": "no-cache",
-        "access-control-allow-origin": "https://library.coronne.io",
+        Vary: "Origin",
       });
       const serializer = await RequestSerializer.create(req);
       events.emit("log", serializer.toString());
