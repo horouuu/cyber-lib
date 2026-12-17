@@ -85,6 +85,92 @@ class RequestSerializer {
 const server = http.createServer(
   async (req: IncomingMessage, res: ServerResponse) => {
     const incomingUrl = new URL(`http://${HOST}:${PORT}${req.url!}`);
+    const allowedOrigins = new Set<string>([
+      "https://library.coronne.io",
+      "http://library.coronne.io",
+    ]);
+
+    if (incomingUrl.pathname === "/origins") {
+      const isValidOrigin = (origin: string): boolean => {
+        try {
+          const url = new URL(origin);
+
+          return (
+            (url.protocol === "http:" || url.protocol === "https:") &&
+            url.origin === origin
+          );
+        } catch {
+          return false;
+        }
+      };
+
+      res.setHeaders(
+        new Headers({
+          "Content-Type": "application/json",
+          "Cache-Control": "no-cache",
+          Connection: "keep-alive",
+          "access-control-allow-origin": "https://library.coronne.io",
+        }),
+      );
+
+      if (req.method === "POST") {
+        const origin = incomingUrl.searchParams.get("origin");
+        if (!origin || !isValidOrigin(origin)) {
+          res.statusCode = 400;
+          return res.end(
+            JSON.stringify({ message: `Invalid or missing origin` }),
+          );
+        }
+
+        if (allowedOrigins.size >= 100 && !allowedOrigins.has(origin)) {
+          res.statusCode = 409;
+          return res.end(
+            JSON.stringify({
+              message: "Origin limit reached",
+            }),
+          );
+        }
+
+        allowedOrigins.add(origin);
+        return res.end(JSON.stringify({ message: `Added origin ${origin}` }));
+      }
+
+      if (req.method === "DELETE") {
+        const origin = incomingUrl.searchParams.get("origin");
+        if (origin && allowedOrigins.delete(origin)) {
+          return res.end(
+            JSON.stringify({ message: `Deleted origin ${origin}` }),
+          );
+        } else if (origin) {
+          res.statusCode = 404;
+          return res.end(
+            JSON.stringify({ message: `Origin ${origin} not found` }),
+          );
+        } else {
+          res.statusCode = 400;
+          return res.end(JSON.stringify({ message: `Missing origin` }));
+        }
+      }
+
+      if (req.method === "GET") {
+        return res.end(JSON.stringify({ hosts: [...allowedOrigins] }));
+      }
+
+      if (req.method === "OPTIONS") {
+        res.statusCode = 204;
+        res.setHeaders(
+          new Headers({
+            "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
+            "Access-Control-Allow-Headers": "Content-Type",
+          }),
+        );
+        return res.end();
+      }
+
+      res.statusCode = 405;
+      res.setHeader("Allow", "GET, POST, DELETE, OPTIONS");
+      return res.end();
+    }
 
     if (req.url === "/logs") {
       res.writeHead(200, {
@@ -130,12 +216,7 @@ const server = http.createServer(
     if (incomingUrl.pathname !== "/logs") {
       const origin = req.headers["origin"];
 
-      const allowedOrigins = [
-        "https://library.coronne.io",
-        "http://library.coronne.io",
-      ];
-
-      if (origin && allowedOrigins.includes(origin)) {
+      if (origin && allowedOrigins.has(origin)) {
         res.setHeader("Access-Control-Allow-Origin", origin);
       }
 
