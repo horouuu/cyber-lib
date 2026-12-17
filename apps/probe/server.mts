@@ -82,14 +82,14 @@ class RequestSerializer {
   }
 }
 
-const server = http.createServer(
-  async (req: IncomingMessage, res: ServerResponse) => {
-    const incomingUrl = new URL(`http://${HOST}:${PORT}${req.url!}`);
     const allowedOrigins = new Set<string>([
       "https://library.coronne.io",
       "http://library.coronne.io",
     ]);
 
+const server = http.createServer(
+  async (req: IncomingMessage, res: ServerResponse) => {
+    const incomingUrl = new URL(`http://${HOST}:${PORT}${req.url!}`);
     if (incomingUrl.pathname === "/origins") {
       const isValidOrigin = (origin: string): boolean => {
         try {
